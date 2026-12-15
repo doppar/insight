@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Doppar\Insight\Support;
 
-use Phaseolies\Error\Contracts\ErrorHandlerInterface;
+use Doppar\Faultline\Contracts\ErrorHandlerInterface;
 use Throwable;
 
 class InsightBeforeExceptionHandler implements ErrorHandlerInterface
