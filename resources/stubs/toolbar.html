@@ -31,54 +31,65 @@
     </div>
   </template>
   <script>(function(){
-    try{
-      var host=document.getElementById('doppar-profiler');
-      if(!host||host.shadowRoot){return}
-      var root=host.attachShadow({mode:'open'});
-      var tpl=host.querySelector('#dp-template');
-      if(tpl&&tpl.content){ root.appendChild(tpl.content.cloneNode(true)); }
-      host.textContent='';
-      // Show redirect indicator if there's a redirect chain
-      var chainData = host.dataset.redirectChain;
-      if(chainData && chainData !== '[]'){
-        var redirectEl=root.querySelector('.dp-redirect');
-        if(redirectEl){redirectEl.style.display='inline-block';}
-      }
-      // Also show if current request is a redirect
-      if(host.dataset.isRedirect==='true'){
-        var redirectEl=root.querySelector('.dp-redirect');
-        if(redirectEl){redirectEl.style.display='inline-block';}
-      }
-      // Show logs count if there are logs
-      var logsCount=parseInt(host.dataset.logsCount||'0',10);
-      if(logsCount>0){
-        var logsEl=root.querySelector('.dp-logs');
-        if(logsEl){logsEl.style.display='inline-block';}
-      }
-      var storageKey='doppar.insight.toolbar.collapsed';
-      var rootEl=root.querySelector('.dp-root');
-      var launcherEl=root.querySelector('.dp-launcher');
-      var setCollapsed=function(collapsed){
-        if(!rootEl){return}
-        rootEl.classList.toggle('dp-root-collapsed', !!collapsed);
+    var mount=function(){
+      try{
+        var host=document.getElementById('doppar-profiler');
+        if(!host||host.shadowRoot){return}
+        var root=host.attachShadow({mode:'open'});
+        var tpl=host.querySelector('#dp-template');
+        if(tpl&&tpl.content){ root.appendChild(tpl.content.cloneNode(true)); }
+        host.textContent='';
+        // Show redirect indicator if there's a redirect chain
+        var chainData = host.dataset.redirectChain;
+        if(chainData && chainData !== '[]'){
+          var redirectEl=root.querySelector('.dp-redirect');
+          if(redirectEl){redirectEl.style.display='inline-block';}
+        }
+        // Also show if current request is a redirect
+        if(host.dataset.isRedirect==='true'){
+          var redirectEl=root.querySelector('.dp-redirect');
+          if(redirectEl){redirectEl.style.display='inline-block';}
+        }
+        // Show logs count if there are logs
+        var logsCount=parseInt(host.dataset.logsCount||'0',10);
+        if(logsCount>0){
+          var logsEl=root.querySelector('.dp-logs');
+          if(logsEl){logsEl.style.display='inline-block';}
+        }
+        var storageKey='doppar.insight.toolbar.collapsed';
+        var rootEl=root.querySelector('.dp-root');
+        var launcherEl=root.querySelector('.dp-launcher');
+        var setCollapsed=function(collapsed){
+          if(!rootEl){return}
+          rootEl.classList.toggle('dp-root-collapsed', !!collapsed);
+          if(launcherEl){
+            launcherEl.setAttribute('aria-label', collapsed ? 'Expand Doppar Insight' : 'Collapse Doppar Insight');
+          }
+          try{
+            window.localStorage.setItem(storageKey, collapsed ? '1' : '0');
+          }catch(e){}
+        };
         if(launcherEl){
-          launcherEl.setAttribute('aria-label', collapsed ? 'Expand Doppar Insight' : 'Collapse Doppar Insight');
+          launcherEl.addEventListener('click', function(){
+            setCollapsed(!rootEl.classList.contains('dp-root-collapsed'));
+          });
         }
         try{
-          window.localStorage.setItem(storageKey, collapsed ? '1' : '0');
+          if(window.localStorage.getItem(storageKey)==='1'){
+            setCollapsed(true);
+          }
         }catch(e){}
-      };
-      if(launcherEl){
-        launcherEl.addEventListener('click', function(){
-          setCollapsed(!rootEl.classList.contains('dp-root-collapsed'));
-        });
-      }
-      try{
-        if(window.localStorage.getItem(storageKey)==='1'){
-          setCollapsed(true);
-        }
       }catch(e){}
-    }catch(e){}
+    };
+    mount();
+    // Ripple replaces the body without running its scripts, so the new toolbar is built from here.
+    if(!window.__dopparInsightNavigationInstalled){
+      window.__dopparInsightNavigationInstalled=true;
+      window.addEventListener('ripple:navigated', function(){
+        mount();
+        if(window.DopparProfiler){window.DopparProfiler.resetPage();}
+      });
+    }
   })();</script>
 </div>
 <script>{{JS}}</script>
