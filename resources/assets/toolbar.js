@@ -81,6 +81,13 @@ window.DopparProfiler = {
       window.localStorage.setItem('doppar.insight.quickview.theme', resolved);
     } catch (error) {}
   },
+  resetPage(){
+    this.cancelCloseAnimation();
+    this.open = false;
+    this.liveAjax = [];
+    this.liveAjaxContainers = [];
+    this.updateAjaxIndicators();
+  },
   updateAjaxIndicators(){
     const host = document.getElementById('doppar-profiler');
     const chip = host?.shadowRoot?.querySelector('.dp-ajax-chip');
