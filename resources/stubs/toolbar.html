@@ -82,7 +82,6 @@
       }catch(e){}
     };
     mount();
-    // Ripple replaces the body without running its scripts, so the new toolbar is built from here.
     if(!window.__dopparInsightNavigationInstalled){
       window.__dopparInsightNavigationInstalled=true;
       window.addEventListener('ripple:navigated', function(){
