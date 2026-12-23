@@ -31,7 +31,7 @@
   },
   "extra": {
     "doppar": {
-      "providers": [
+      "launchers": [
         "Doppar\\Insight\\ProfilerLauncher"
       ]
     }
